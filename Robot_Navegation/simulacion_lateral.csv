@@ -1,0 +1,147 @@
+scenario,initial_cm,seed,version,final_cm,overshoot_cm,settle_s,reverse_count,travel_cm,loss_travel_cm,after_loss_max_cmd
+nominal,-25,0,original,-4.0,0.0,,0,21.0,0.0,0
+nominal,-25,0,nueva,-2.27,0.0,13.66,0,22.73,0.0,0
+nominal,-25,1,original,-3.25,0.0,8.82,0,21.75,0.0,0
+nominal,-25,1,nueva,-2.5,0.0,13.64,0,22.5,0.0,0
+nominal,-25,2,original,-3.5,0.0,12.16,0,21.5,0.0,0
+nominal,-25,2,nueva,-2.56,0.0,13.7,0,22.44,0.0,0
+nominal,-8,0,original,-3.0,0.0,2.02,0,5.0,0.0,0
+nominal,-8,0,nueva,-2.25,0.0,4.34,0,5.75,0.0,0
+nominal,-8,1,original,-3.5,0.0,,0,4.5,0.0,0
+nominal,-8,1,nueva,-2.5,0.0,4.34,0,5.5,0.0,0
+nominal,-8,2,original,-3.75,0.0,,0,4.25,0.0,0
+nominal,-8,2,nueva,-2.5,0.0,4.34,0,5.5,0.0,0
+nominal,8,0,original,3.75,0.0,,0,4.25,0.0,0
+nominal,8,0,nueva,2.25,0.0,4.34,0,5.75,0.0,0
+nominal,8,1,original,3.75,0.0,,0,4.25,0.0,0
+nominal,8,1,nueva,2.5,0.0,4.34,0,5.5,0.0,0
+nominal,8,2,original,3.5,0.0,,0,4.5,0.0,0
+nominal,8,2,nueva,2.5,0.0,4.34,0,5.5,0.0,0
+nominal,25,0,original,3.5,0.0,12.16,0,21.5,0.0,0
+nominal,25,0,nueva,2.54,0.0,13.68,0,22.46,0.0,0
+nominal,25,1,original,3.5,0.0,12.16,0,21.5,0.0,0
+nominal,25,1,nueva,2.54,0.0,13.68,0,22.46,0.0,0
+nominal,25,2,original,3.5,0.0,12.16,0,21.5,0.0,0
+nominal,25,2,nueva,2.73,0.0,13.6,0,22.27,0.0,0
+latencia,-25,0,original,-2.863,0.0,7.98,0,22.138,0.0,0
+latencia,-25,0,nueva,-2.104,0.0,18.2,0,22.896,0.0,0
+latencia,-25,1,original,-2.288,0.0,7.98,0,22.713,0.0,0
+latencia,-25,1,nueva,-2.173,0.0,18.54,0,22.827,0.0,0
+latencia,-25,2,original,-2.0,0.0,7.98,0,23.0,0.0,0
+latencia,-25,2,nueva,-1.816,0.0,18.8,0,23.184,0.0,0
+latencia,-8,0,original,-2.25,0.0,2.06,0,5.75,0.0,0
+latencia,-8,0,nueva,-1.963,0.0,5.86,0,6.037,0.0,0
+latencia,-8,1,original,-2.25,0.0,2.06,0,5.75,0.0,0
+latencia,-8,1,nueva,-1.963,0.0,6.06,0,6.037,0.0,0
+latencia,-8,2,original,-2.25,0.0,2.06,0,5.75,0.0,0
+latencia,-8,2,nueva,-1.963,0.0,5.96,0,6.037,0.0,0
+latencia,8,0,original,2.25,0.0,2.06,0,5.75,0.0,0
+latencia,8,0,nueva,1.963,0.0,5.86,0,6.037,0.0,0
+latencia,8,1,original,1.963,0.0,2.06,0,6.037,0.0,0
+latencia,8,1,nueva,1.963,0.0,6.06,0,6.037,0.0,0
+latencia,8,2,original,2.825,0.0,2.06,0,5.175,0.0,0
+latencia,8,2,nueva,2.25,0.0,5.96,0,5.75,0.0,0
+latencia,25,0,original,2.863,0.0,7.98,0,22.138,0.0,0
+latencia,25,0,nueva,2.08,0.0,18.18,0,22.92,0.0,0
+latencia,25,1,original,2.863,0.0,7.98,0,22.138,0.0,0
+latencia,25,1,nueva,2.15,0.0,18.54,0,22.851,0.0,0
+latencia,25,2,original,1.712,0.0,7.98,0,23.288,0.0,0
+latencia,25,2,nueva,2.149,0.0,18.84,0,22.85,0.0,0
+deslizamiento,-25,0,original,-3.875,0.0,,0,21.125,0.0,0
+deslizamiento,-25,0,nueva,-2.211,0.0,26.58,0,22.789,0.0,0
+deslizamiento,-25,1,original,-3.388,0.0,13.94,0,21.612,0.0,0
+deslizamiento,-25,1,nueva,-2.133,0.0,25.98,0,22.867,0.0,0
+deslizamiento,-25,2,original,-3.388,0.0,13.94,0,21.612,0.0,0
+deslizamiento,-25,2,nueva,-2.308,0.0,26.2,0,22.691,0.0,0
+deslizamiento,-8,0,original,-3.288,0.0,3.34,0,4.712,0.0,0
+deslizamiento,-8,0,nueva,-2.15,0.0,8.3,0,5.85,0.0,0
+deslizamiento,-8,1,original,-3.775,0.0,,0,4.225,0.0,0
+deslizamiento,-8,1,nueva,-2.15,0.0,8.5,0,5.85,0.0,0
+deslizamiento,-8,2,original,-3.45,0.0,3.68,0,4.55,0.0,0
+deslizamiento,-8,2,nueva,-2.15,0.0,8.26,0,5.85,0.0,0
+deslizamiento,8,0,original,3.288,0.0,3.34,0,4.712,0.0,0
+deslizamiento,8,0,nueva,1.988,0.0,8.36,0,6.012,0.0,0
+deslizamiento,8,1,original,3.45,0.0,3.68,0,4.55,0.0,0
+deslizamiento,8,1,nueva,2.15,0.0,8.5,0,5.85,0.0,0
+deslizamiento,8,2,original,3.45,0.0,3.68,0,4.55,0.0,0
+deslizamiento,8,2,nueva,2.312,0.0,8.26,0,5.687,0.0,0
+deslizamiento,25,0,original,3.713,0.0,,0,21.287,0.0,0
+deslizamiento,25,0,nueva,1.847,0.0,26.5,0,23.153,0.0,0
+deslizamiento,25,1,original,3.388,0.0,13.94,0,21.612,0.0,0
+deslizamiento,25,1,nueva,2.172,0.0,26.02,0,22.828,0.0,0
+deslizamiento,25,2,original,3.225,0.0,13.78,0,21.775,0.0,0
+deslizamiento,25,2,nueva,2.308,0.0,26.2,0,22.691,0.0,0
+ganancia alta,-25,0,original,-1.375,0.0,6.24,0,23.625,0.0,0
+ganancia alta,-25,0,nueva,-1.81,0.0,11.14,0,23.19,0.0,0
+ganancia alta,-25,1,original,-1.75,0.0,6.24,0,23.25,0.0,0
+ganancia alta,-25,1,nueva,-1.84,0.0,10.92,0,23.16,0.0,0
+ganancia alta,-25,2,original,-1.75,0.0,6.24,0,23.25,0.0,0
+ganancia alta,-25,2,nueva,-1.87,0.0,11.06,0,23.13,0.0,0
+ganancia alta,-8,0,original,-1.625,0.0,1.7,0,6.375,0.0,0
+ganancia alta,-8,0,nueva,-2.0,0.0,4.02,0,6.0,0.0,0
+ganancia alta,-8,1,original,-1.625,0.0,1.7,0,6.375,0.0,0
+ganancia alta,-8,1,nueva,-2.0,0.0,3.74,0,6.0,0.0,0
+ganancia alta,-8,2,original,-0.5,0.0,1.7,0,7.5,0.0,0
+ganancia alta,-8,2,nueva,-2.0,0.0,3.74,0,6.0,0.0,0
+ganancia alta,8,0,original,2.0,0.0,1.7,0,6.0,0.0,0
+ganancia alta,8,0,nueva,2.0,0.0,4.02,0,6.0,0.0,0
+ganancia alta,8,1,original,1.25,0.0,1.7,0,6.75,0.0,0
+ganancia alta,8,1,nueva,2.0,0.0,3.74,0,6.0,0.0,0
+ganancia alta,8,2,original,1.25,0.0,1.7,0,6.75,0.0,0
+ganancia alta,8,2,nueva,2.375,0.0,3.74,0,5.625,0.0,0
+ganancia alta,25,0,original,2.5,0.0,6.24,0,22.5,0.0,0
+ganancia alta,25,0,nueva,2.02,0.0,11.28,0,22.98,0.0,0
+ganancia alta,25,1,original,1.375,0.0,6.24,0,23.625,0.0,0
+ganancia alta,25,1,nueva,1.87,0.0,10.94,0,23.13,0.0,0
+ganancia alta,25,2,original,1.75,0.0,6.24,0,23.25,0.0,0
+ganancia alta,25,2,nueva,1.84,0.0,11.02,0,23.16,0.0,0
+zona muerta 28,-25,0,original,-25.0,0.0,,0,0.0,0.0,0
+zona muerta 28,-25,0,nueva,-8.908,0.0,,0,16.092,0.0,0
+zona muerta 28,-25,1,original,-25.0,0.0,,0,0.0,0.0,0
+zona muerta 28,-25,1,nueva,-8.998,0.0,,0,16.002,0.0,0
+zona muerta 28,-25,2,original,-25.0,0.0,,0,0.0,0.0,0
+zona muerta 28,-25,2,nueva,-9.088,0.0,,0,15.912,0.0,0
+zona muerta 28,-8,0,original,-8.0,0.0,,0,0.0,0.0,0
+zona muerta 28,-8,0,nueva,-8.0,0.0,,0,0.0,0.0,0
+zona muerta 28,-8,1,original,-8.0,0.0,,0,0.0,0.0,0
+zona muerta 28,-8,1,nueva,-8.0,0.0,,0,0.0,0.0,0
+zona muerta 28,-8,2,original,-8.0,0.0,,0,0.0,0.0,0
+zona muerta 28,-8,2,nueva,-8.0,0.0,,0,0.0,0.0,0
+zona muerta 28,8,0,original,8.0,0.0,,0,0.0,0.0,0
+zona muerta 28,8,0,nueva,8.0,0.0,,0,0.0,0.0,0
+zona muerta 28,8,1,original,8.0,0.0,,0,0.0,0.0,0
+zona muerta 28,8,1,nueva,8.0,0.0,,0,0.0,0.0,0
+zona muerta 28,8,2,original,8.0,0.0,,0,0.0,0.0,0
+zona muerta 28,8,2,nueva,8.0,0.0,,0,0.0,0.0,0
+zona muerta 28,25,0,original,25.0,0.0,,0,0.0,0.0,0
+zona muerta 28,25,0,nueva,9.088,0.0,,0,15.912,0.0,0
+zona muerta 28,25,1,original,25.0,0.0,,0,0.0,0.0,0
+zona muerta 28,25,1,nueva,8.998,0.0,,0,16.002,0.0,0
+zona muerta 28,25,2,original,25.0,0.0,,0,0.0,0.0,0
+zona muerta 28,25,2,nueva,8.89,0.0,,0,16.11,0.0,0
+vision lenta,-25,0,original,-1.75,0.0,9.36,0,23.25,0.0,0
+vision lenta,-25,0,nueva,-2.0,0.0,32.24,0,23.0,0.0,0
+vision lenta,-25,1,original,-1.25,0.0,9.56,0,23.75,0.0,0
+vision lenta,-25,1,nueva,-1.92,0.0,31.46,0,23.08,0.0,0
+vision lenta,-25,2,original,-1.75,0.0,9.36,0,23.25,0.0,0
+vision lenta,-25,2,nueva,-1.98,0.0,32.92,0,23.02,0.0,0
+vision lenta,-8,0,original,-1.25,0.0,2.56,0,6.75,0.0,0
+vision lenta,-8,0,nueva,-2.0,0.0,10.28,0,6.0,0.0,0
+vision lenta,-8,1,original,-0.75,0.0,2.76,0,7.25,0.0,0
+vision lenta,-8,1,nueva,-1.75,0.0,10.04,0,6.25,0.0,0
+vision lenta,-8,2,original,-0.25,0.0,2.56,0,7.75,0.0,0
+vision lenta,-8,2,nueva,-2.0,0.0,10.04,0,6.0,0.0,0
+vision lenta,8,0,original,2.0,0.0,2.56,0,6.0,0.0,0
+vision lenta,8,0,nueva,2.0,0.0,11.12,0,6.0,0.0,0
+vision lenta,8,1,original,0.25,0.0,2.76,0,7.75,0.0,0
+vision lenta,8,1,nueva,2.25,0.0,10.04,0,5.75,0.0,0
+vision lenta,8,2,original,1.25,0.0,2.56,0,6.75,0.0,0
+vision lenta,8,2,nueva,2.0,0.0,10.04,0,6.0,0.0,0
+vision lenta,25,0,original,1.25,0.0,9.36,0,23.75,0.0,0
+vision lenta,25,0,nueva,1.85,0.0,32.36,0,23.15,0.0,0
+vision lenta,25,1,original,1.75,0.0,9.56,0,23.25,0.0,0
+vision lenta,25,1,nueva,2.23,0.0,31.82,0,22.77,0.0,0
+vision lenta,25,2,original,1.25,0.0,9.36,0,23.75,0.0,0
+vision lenta,25,2,nueva,2.23,0.0,32.92,0,22.77,0.0,0
+perdida total,25,0,original,14.75,0.0,,0,10.25,6.225,25.0
+perdida total,25,0,nueva,21.0,0.0,,0,4.0,0.928,0

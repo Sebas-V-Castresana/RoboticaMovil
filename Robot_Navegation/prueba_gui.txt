@@ -1,0 +1,8 @@
+vision file: /mnt/data/MT9005_fin_aruco/base_prueba/vision_MT9005_C270_v10_optimizada.py
+== Nodo 'fin' (ARUCO) ==
+== ArUco ID 1 confirmado a 22.0 cm (camara); mision finalizada ==
+GUI abierta 1 IDLE | Mision finalizada | ArUco ID 1: 22.0 cm (camara) | SIM Mision finalizada | ArUco ID 1: 22.0 cm (camara)
+== Nodo 'fin' (ARUCO) ==
+== ArUco ID 1 confirmado a 22.0 cm (camara); mision finalizada ==
+GUI abierta 2 IDLE | Mision finalizada | ArUco ID 1: 22.0 cm (camara) | SIM Mision finalizada | ArUco ID 1: 22.0 cm (camara)
+[('PASS', 2)]

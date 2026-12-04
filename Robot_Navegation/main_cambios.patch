@@ -1,0 +1,57 @@
+--- main.py
++++ main.py
+@@ -79,6 +79,7 @@
+ CONFIRMAR_CONOS = 1         # fotogramas seguidos con conos (despues de evadir)
+ TIMEOUT_CONOS_S = 60.0     # tiempo maximo con la vision al mando
+ TIMEOUT_CAMARA_S = 2.0
++TIMEOUT_PROCESAMIENTO_S = 5.0
+ TIMEOUT_ARRANQUE_CAMARA_S = 15.0
+ # --- Exposicion manual (se aplica 10000*2**valor) ---
+ EXPOSICION_EXTERIOR = -8     # desde el inicio hasta antes del nodo con perfil
+@@ -376,8 +377,13 @@
+             self.hay_par=False; self.frames_conos=0
+         if self.conos.error:
+             raise Fallo(self.conos.error)
+-        if self.conos.analizar and ahora - self.t_camara > TIMEOUT_CAMARA_S:
+-            raise Fallo("La camara dejo de entregar imagenes")
++        raw = getattr(self.conos, "raw", None)
++        if self.conos.analizar:
++            if (raw is None and ahora - self.t_camara > TIMEOUT_CAMARA_S) or (raw is not None and ahora - raw[2] > TIMEOUT_CAMARA_S):
++                raise Fallo("La camara dejo de entregar imagenes (captura USB)")
++            if ahora - self.t_camara > TIMEOUT_PROCESAMIENTO_S:
++                raise Fallo("Procesamiento visual atrasado: no hay resultados frescos")
++        return bool(r is not None and r[1] == self.conos.gen and ahora-r[5] <= .55)
+ 
+     def tomar_vision(self, motivo):
+         self.parar()
+@@ -393,7 +399,7 @@
+             return
+         if self.conos.maniobra.modo == "FIN":
+             raise Fallo("La vision no encontro la puerta")
+-        if time.monotonic() - self.t_conos > TIMEOUT_CONOS_S:
++        if self.conos.blind_until is None and time.monotonic() - self.t_conos > TIMEOUT_CONOS_S:
+             raise Fallo("Tiempo maximo de aproximacion a los conos superado")
+ 
+     # ---------------------------------------------------------- Torreta
+@@ -680,8 +686,20 @@
+ 
+     def ciclo(self):
+         self._integrar()
++        # The committed blind crossing is independent of subsequent frames.
++        # STOP and I2C errors remain handled by the worker and _enviar.
++        if self.estado == "CONOS" and self.conos.blind_until is not None:
++            self.paso_conos()
++            return
+         if self.conos.analizar:
+-            self.observar()
++            fresco = self.observar()
++            if not fresco:
++                self.parar()
++                if self.estado == "CONOS":
++                    self.conos.vel = (0., 0., 0.)
++                    self.conos.until = 0.
++                    self.conos.next_frame_after = time.monotonic() + .12
++                return
+         if self.estado == "CONOS":
+             self.paso_conos()
+         elif self.estado == "RECTA":

@@ -1,0 +1,25 @@
+vision file: /mnt/data/MT9005_GUI/vision_MT9005_C270_v10_optimizada.py
+nominal original centrados 6 / 12 error final max 4.0 overshoot max 0.0 tiempo medio 9.91
+nominal nueva centrados 12 / 12 error final max 2.73 overshoot max 0.0 tiempo medio 9.0
+latencia original centrados 12 / 12 error final max 2.86 overshoot max 0.0 tiempo medio 5.02
+latencia nueva centrados 12 / 12 error final max 2.25 overshoot max 0.0 tiempo medio 12.24
+deslizamiento original centrados 9 / 12 error final max 3.88 overshoot max 0.0 tiempo medio 8.15
+deslizamiento nueva centrados 12 / 12 error final max 2.31 overshoot max 0.0 tiempo medio 17.3
+ganancia alta original centrados 12 / 12 error final max 2.5 overshoot max 0.0 tiempo medio 3.97
+ganancia alta nueva centrados 12 / 12 error final max 2.38 overshoot max 0.0 tiempo medio 7.45
+zona muerta 28 original centrados 0 / 12 error final max 25.0 overshoot max 0.0 tiempo medio -
+zona muerta 28 nueva centrados 0 / 12 error final max 9.09 overshoot max 0.0 tiempo medio -
+vision lenta original centrados 12 / 12 error final max 2.0 overshoot max 0.0 tiempo medio 6.03
+vision lenta nueva centrados 12 / 12 error final max 2.25 overshoot max 0.0 tiempo medio 21.27
+Perdida total:  [{'scenario': 'perdida total', 'initial_cm': 25, 'seed': 0, 'version': 'original', 'final_cm': 14.75, 'overshoot_cm': 0.0, 'settle_s': '', 'reverse_count': 0, 'travel_cm': 10.25, 'loss_travel_cm': 6.225, 'after_loss_max_cmd': 25.0}, {'scenario': 'perdida total', 'initial_cm': 25, 'seed': 0, 'version': 'nueva', 'final_cm': 21.0, 'overshoot_cm': 0.0, 'settle_s': '', 'reverse_count': 0, 'travel_cm': 4.0, 'loss_travel_cm': 0.928, 'after_loss_max_cmd': 0}]
+CPU local dos conos original mediana ms 3.82 p95 ms 6.11 detecciones [2]
+CPU local dos conos fusion mediana ms 13.0 p95 ms 21.28 detecciones [2]
+CPU local dos conos tolerante mediana ms 9.88 p95 ms 15.31 detecciones [2]
+CPU local ruido sintetico original mediana ms 3.96 p95 ms 6.55 detecciones [2]
+CPU local ruido sintetico fusion mediana ms 16.97 p95 ms 21.1 detecciones [2]
+CPU local ruido sintetico tolerante mediana ms 9.64 p95 ms 14.94 detecciones [2]
+CPU local fondo vacio original mediana ms 2.87 p95 ms 3.35 detecciones [0]
+CPU local fondo vacio fusion mediana ms 8.1 p95 ms 10.82 detecciones [0]
+CPU local fondo vacio tolerante mediana ms 7.06 p95 ms 7.5 detecciones [0]
+vision file: /mnt/data/MT9005_GUI/vision_MT9005_C270_v10_optimizada.py
+Zona muerta 28 con minimo ajustado 30: 12 / 12 max error final 2.392 max overshoot 0.0

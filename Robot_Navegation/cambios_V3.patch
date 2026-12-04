@@ -1,0 +1,198 @@
+--- a/main.py
++++ b/main.py
+@@ -697,6 +697,12 @@
+         if self.conos.analizar:
+             fresco = self.observar()
+             if not fresco:
++                # Finish ONLY an already authorized bounded lateral pulse.
++                # observar() still raises on real capture/processing faults.
++                if (self.estado == "CONOS" and getattr(self.conos,"lat_active",False)
++                        and self.conos.maniobra_gen == self.conos.gen):
++                    self.paso_conos()
++                    return
+                 self.parar()
+                 if self.estado == "CONOS":
+                     estaba_moviendo = any(self.conos.vel)
+--- a/conos.py
++++ b/conos.py
+@@ -5,11 +5,12 @@
+ import cv2
+ import numpy as np
+ import vision_MT9005_C270_v10_optimizada as V
+-from control_robusto import approach_error, vision_pulse
++from control_robusto import LateralPulse
+ 
+ STOP=(0.,0.,0.)
+ MAX_FRAME_AGE=.55
+-PULSE_MAX=.18
++PULSE_MAX=.18  # giro de busqueda; Y usa LateralPulse
++LAT_MIN = LateralPulse.MIN_SPEED
+ SETTLE=.12
+ PUERTA_USAR_YAW=False
+ PUERTA_Y_MAX_CM=12.5
+@@ -82,6 +83,7 @@
+     def iniciar(self):
+         self.maniobra.reiniciar(); self.frames_solo=0; V._DIR[0]=0
+         self.search_turn=0.; self.vel=STOP; self.until=0.; self.next_frame_after=0.; self.blind_until=None; self.t_res=time.monotonic(); self.maniobra_gen=self.gen
++        self.lat=LateralPulse(); self.lat_active=False; self.lat_status="ESPERA"; self.lat_y=None; self.lat_duration=0.
+     def reiniciar(self):
+         self.gen+=1; self.iniciar()
+     def _nuevo(self):
+@@ -98,6 +100,13 @@
+             self.iniciar()  # exposure/profile change invalidates pre-crossing evidence
+         if now<self.until:
+             V.send_velocity(bus,*self.vel); return False
++        # Anchor settling to the ACTUAL zero write, not the planned deadline.
++        if self.lat_active:
++            V.send_velocity(bus,*STOP)
++            self.lat_active=False; self.vel=STOP; self.until=0.
++            self.next_frame_after=time.monotonic()+LateralPulse.SETTLE_TIME
++            self.lat_status="ASENTANDO"
++            return False
+         # Stop before trusting another measurement, reject captures made during a correction.
+         self.vel=STOP
+         r=self._nuevo()
+@@ -105,6 +114,7 @@
+             _,_,frame,datos,puerta,t=r; self.t_res=now
+             vel=STOP
+             if puerta is not None:
++                self.search_turn=0.
+                 f=dict(puerta)
+                 if not PUERTA_USAR_YAW or f['yaw_deg'] is None: f['yaw_deg']=0.
+                 vel=V.calcular_velocidad(f)
+@@ -117,7 +127,28 @@
+                 self.vel=(V.V_CIEGO,0.,0.)
+                 V.send_velocity(bus,*self.vel)
+                 self.blind_until=time.monotonic()+V.AVANCE_CIEGO_CM*10/V.V_CIEGO
++                self.lat_status="CIEGO"; self.lat_y=None
+                 return False
++            # Use the measured gate error in BOTH geometric and orange modes.
++            # Never search laterally on a single cone or an old reference.
++            y=None
++            if self.maniobra.modo == "NARANJA" and self.maniobra.ultima_ref_t == t:
++                y=self.maniobra.ultima_y
++            elif self.maniobra.modo == "NORMAL" and puerta is not None:
++                y=puerta['y_cm']
++            self.lat_y=y
++            if y is None: self.lat_status="SIN REFERENCIA Y"
++            if y is not None and abs(y)>V.TOL_E_CM:
++                speed,duration=self.lat.plan(y,LAT_MIN,V.TOL_E_CM)
++                self.vel=(0.,-V.SIGNO_VY*speed,0.)
++                self.lat_duration=duration; self.lat_status="PULSO Y"
++                # Send first, then time from acknowledged command. No sleeping here.
++                V.send_velocity(bus,*self.vel)
++                self.until=time.monotonic()+duration; self.lat_active=True
++                print(f"CONOS Y: error={y:+.2f} cm | vy={self.vel[1]:+.0f} mm/s | pulso={duration:.2f} s | sin progreso={self.lat.stalls}",flush=True)
++                return False
++            if y is not None:
++                self.lat.reset(); self.lat_status="CENTRADO"
+             if any(self.vel):
+                 if puerta is None and abs(self.vel[2])>0:
+                     self.search_turn+=abs(self.vel[2])*(PULSE_MAX+.1)
+@@ -126,10 +157,9 @@
+                 elif puerta is not None: self.search_turn=0.
+                 correcting=abs(self.vel[1])>0 or abs(self.vel[2])>0
+                 duration=PULSE_MAX if correcting else .22
+-                if correcting and abs(self.vel[1])>0:
+-                    y = self.maniobra.ultima_y if self.maniobra.modo == "NARANJA" else (puerta['y_cm'] if puerta is not None else None)
+-                    if y is not None:
+-                        duration=min(duration,vision_pulse(y,self.vel[1],dead_cm=V.TOL_E_CM))
++                # Other actions (yaw/forward) retain their existing bounds.
++                if abs(self.vel[1])>0:
++                    self.vel=(self.vel[0],0.,self.vel[2])  # no Y without valid gate
+                 if duration<=.01: self.vel=STOP
+                 self.until=now+duration
+                 self.next_frame_after=self.until+SETTLE if correcting else now
+--- a/control_robusto.py
++++ b/control_robusto.py
+@@ -33,3 +33,42 @@
+     if not n.w: return [(n.x*i/samples,0.,0.) for i in range(samples+1)]
+     duration=abs(n.theta/n.w)
+     return [twist_step(0,0,0,n.vx,n.vy*signo_vy,n.w,duration*i/samples) for i in range(samples+1)]
++
++
++class LateralPulse:
++    """Bounded, visually remeasured lateral motion. No assumed encoder feedback."""
++    MIN_SPEED = 80.0
++    MAX_SPEED = 100.0
++    MIN_TIME = .35
++    MAX_TIME = .65
++    SETTLE_TIME = .25
++    def __init__(self):
++        self.reset()
++    def reset(self):
++        self.last_error = None
++        self.stalls = 0
++        self.attempts = 0
++        self.wrong = 0
++    def plan(self, error_cm, minimum=80., dead_cm=3.):
++        if not math.isfinite(error_cm):
++            raise RuntimeError('Error Y no finito')
++        if abs(error_cm) <= dead_cm:
++            self.reset()
++            return 0., 0.
++        if self.last_error is not None:
++            same_side = error_cm * self.last_error > 0
++            self.wrong = self.wrong+1 if same_side and abs(error_cm)-abs(self.last_error)>1.2 else 0
++            if self.wrong >= 2:
++                raise RuntimeError('Alineacion Y diverge: verificar signo y respuesta de motores')
++            if error_cm * self.last_error < 0 or abs(self.last_error)-abs(error_cm) >= .65:
++                self.stalls = 0
++            else:
++                self.stalls += 1
++        if self.stalls >= 6 or self.attempts >= 40:
++            raise RuntimeError('Alineacion Y sin progreso visual: comprobar motores, sentido y alimentacion')
++        speed = clamp(float(minimum) + 10*(self.stalls//2), 50., self.MAX_SPEED)
++        # Allow startup torque; target only part of remaining error.
++        duration = clamp(.10 + .65*max(0.,abs(error_cm)-dead_cm/2)*10/speed, self.MIN_TIME, self.MAX_TIME)
++        self.last_error = error_cm
++        self.attempts += 1
++        return math.copysign(speed,error_cm), duration
+--- a/interfaz.py
++++ b/interfaz.py
+@@ -6,6 +6,7 @@
+ from tkinter import ttk, messagebox
+ from control_robusto import tramo
+ import main as M
++import conos as C
+ 
+ class Worker:
+     def __init__(self,sim=False):
+@@ -58,7 +59,7 @@
+             if self.camera: self.camera.cerrar(); self.camera=None
+         elif k=='scan': self.scanning=a[0]; self.points=[]
+         elif k=='exposure': self.cam().set_exposure(*a)
+-        elif k=='minlat' and self.mode=='IDLE': M.V.V_LAT_MIN=a[0]
++        elif k=='minlat' and self.mode=='IDLE': C.LAT_MIN=a[0]
+         elif k=='start' and self.mode=='IDLE' and not self.stop.is_set(): self.start(*a)
+         elif k=='manual' and self.mode in ('IDLE','MANUAL') and not self.stop.is_set():
+             # expiration measured from GUI event, not dequeue
+@@ -133,7 +134,7 @@
+         ttk.Button(left,text='Aplicar cambios al nodo',command=self.apply).pack(fill='x',pady=3); ttk.Button(left,text='Guardar ruta JSON',command=self.save).pack(fill='x'); ttk.Button(left,text='Cargar ruta JSON',command=self.load).pack(fill='x'); self.fill()
+         self.info=tk.StringVar(); ttk.Label(right,textvariable=self.info,justify='left').pack(anchor='w'); self.map=tk.Canvas(right,bg='#f4f5f6',highlightthickness=0); self.map.pack(fill='both',expand=True); self.overview=tk.Canvas(right,height=150,bg='#edf0f2',highlightthickness=0); self.overview.pack(fill='x')
+         bar=ttk.Frame(vision); bar.pack(fill='x'); ttk.Button(bar,text='Abrir camara',command=self.open_camera).pack(side='left'); ttk.Button(bar,text='Ocultar vista',command=lambda:setattr(self,'preview',False)).pack(side='left'); ttk.Button(bar,text='Cerrar camara (detenido)',command=self.close_camera).pack(side='left'); self.scan=tk.BooleanVar(); ttk.Checkbutton(bar,text='Leer torreta',variable=self.scan,command=lambda:self.worker.cmd('scan',self.scan.get())).pack(side='left')
+-        expbar=ttk.Frame(vision); expbar.pack(fill='x',pady=4); self.exp=tk.StringVar(value='-8'); self.profile=tk.StringVar(value='original'); ttk.Label(expbar,text='Exposicion directa').pack(side='left'); ttk.Entry(expbar,textvariable=self.exp,width=6).pack(side='left'); ttk.Combobox(expbar,textvariable=self.profile,values=('original','fusion','tolerante','ipad'),state='readonly',width=11).pack(side='left'); ttk.Button(expbar,text='Aplicar ahora',command=self.exposure).pack(side='left'); self.minlat=tk.StringVar(value=str(M.V.V_LAT_MIN)); ttk.Label(expbar,text='Min lateral mm/s').pack(side='left',padx=(8,2)); ttk.Entry(expbar,textvariable=self.minlat,width=5).pack(side='left'); ttk.Button(expbar,text='Fijar (detenido)',command=self.min_lateral).pack(side='left')
++        expbar=ttk.Frame(vision); expbar.pack(fill='x',pady=4); self.exp=tk.StringVar(value='-8'); self.profile=tk.StringVar(value='original'); ttk.Label(expbar,text='Exposicion directa').pack(side='left'); ttk.Entry(expbar,textvariable=self.exp,width=6).pack(side='left'); ttk.Combobox(expbar,textvariable=self.profile,values=('original','fusion','tolerante','ipad'),state='readonly',width=11).pack(side='left'); ttk.Button(expbar,text='Aplicar ahora',command=self.exposure).pack(side='left'); self.minlat=tk.StringVar(value=str(C.LAT_MIN)); ttk.Label(expbar,text='Min Y conos mm/s').pack(side='left',padx=(8,2)); ttk.Entry(expbar,textvariable=self.minlat,width=5).pack(side='left'); ttk.Button(expbar,text='Fijar (detenido)',command=self.min_lateral).pack(side='left')
+         vbody=ttk.Frame(vision); vbody.pack(fill='both',expand=True); self.camlabel=ttk.Label(vbody,text='Camara cerrada'); self.camlabel.pack(side='left',fill='both',expand=True); self.radar=tk.Canvas(vbody,width=350,height=350,bg='#f4f5f6',highlightthickness=0); self.radar.pack(side='right',fill='both',expand=True); self.vinfo=tk.StringVar(); ttk.Label(vision,textvariable=self.vinfo,wraplength=1000).pack(fill='x')
+         ttk.Label(manual,text='Mantener pulsado para mover. Soltar, perder foco o ESC detiene.\nNo hay evasion automatica en manual; usar espacio despejado.').pack(anchor='w'); self.speed=tk.DoubleVar(value=50); ttk.Scale(manual,from_=20,to=100,variable=self.speed,orient='horizontal').pack(fill='x'); grid=ttk.Frame(manual); grid.pack(pady=20)
+         for text,r,c,v in [('Adelante',0,1,(1,0,0)),('Izquierda',1,0,(0,1,0)),('Derecha',1,2,(0,-1,0)),('Atras',2,1,(-1,0,0)),('Giro izq',3,0,(0,0,1)),('Giro der',3,2,(0,0,-1))]:
+@@ -180,8 +181,8 @@
+         except Exception: messagebox.showerror('Exposicion','Usar entero entre -13 y -1')
+     def min_lateral(self):
+         try:
+-            value=float(self.minlat.get()); assert 0<=value<=45 and not self.busy(); self.worker.cmd("minlat",value)
+-        except Exception: messagebox.showerror("Min lateral","Detener y usar valor 0 a 45 mm/s")
++            value=float(self.minlat.get()); assert 50<=value<=100 and not self.busy(); self.worker.cmd("minlat",value)
++        except Exception: messagebox.showerror("Min lateral","Detener y usar valor 50 a 100 mm/s")
+     def press(self,v):
+         if self.worker.mode in ('IDLE','MANUAL'): self.held=v; self.send_manual()
+     def send_manual(self):
+@@ -222,7 +223,7 @@
+                             x,y,w,h=[int(d[k]*.375) for k in ('x','y','w','h')]; cv2.rectangle(view,(x,y),(x+w,y+h),(0,255,0),1)
+                     cv2.line(view,(240,0),(240,270),(255,200,0),1); self.photo=ImageTk.PhotoImage(Image.fromarray(cv2.cvtColor(view,cv2.COLOR_BGR2RGB))); self.camlabel.configure(image=self.photo,text='')
+             elif not self.preview:self.camlabel.configure(image='',text='Vista oculta')
+-            gate=s.get('gate') or {}; v=s.get('vision',{}); age=s.get('age'); self.vinfo.set(f"Conos={v.get('n_conos','-')} | centro Y={gate.get('y_cm',0):.1f} cm | proceso={v.get('procesamiento_ms',0):.1f} ms | edad={round(max(0,age),2) if age is not None else '-'} | exp leida={s.get('exposure')} | {s.get('camera_error') or ''}")
++            gate=s.get('gate') or {}; v=s.get('vision',{}); age=s.get('age'); self.vinfo.set(f"Conos={v.get('n_conos','-')} | centro Y={gate.get('y_cm',0):.1f} cm | proceso={v.get('procesamiento_ms',0):.1f} ms | edad={round(max(0,age),2) if age is not None else '-'} | exp leida={s.get('exposure')} | {getattr(c,'lat_status','')} | Y control={getattr(c,'lat_y',None)} | {s.get('camera_error') or ''}")
+         self.root.after(100,self.tick)
+     def draw_map(self,s):
+         c=self.map; c.delete('all'); i=s.get('node'); i=i if i is not None and i<len(self.route) else next((i for i,n in enumerate(self.route) if n.nombre==self.startnode.get()),0); n=self.route[i]; pts=tramo(n,M.SIGNO_VY); x,y,th=s.get('pose',(0,0,0)); vx,vy,w=s.get('vel',(0,0,0)); self.info.set(f"{i+1}/{len(self.route)} {n.nombre} | {s.get('estado','-')} / {s.get('fase','-')}\nPose local estimada: X={x:.0f} Y={y:.0f} mm  θ={math.degrees(th):.1f}°\nVelocidad ordenada: {vx:.0f}, {vy:.0f} mm/s, {w:.2f} rad/s | ciclo {s.get('ms',0):.1f} ms")

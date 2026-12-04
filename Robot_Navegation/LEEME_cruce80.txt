@@ -1,0 +1,9 @@
+MT9005 - Parche cruce anticipado a 80 cm (sobre Lateral V3)
+Copiar SOLO vision_MT9005_C270_v10_optimizada.py y conos.py al proyecto GUI V3.
+No sustituir main.py, interfaz.py ni control_robusto.py. Mantener ruta y exposiciones calibradas.
+F5 en Geany como antes. El parametro DISPARO_ANTICIPADO_CM=80.0 vive en vision.
+El DISPARO_CM=65 y AVANCE_CIEGO_CM=65 de main.py se conservan como base de calibracion.
+Al disparar por encima del umbral nominal se agrega la diferencia al recorrido, acotada al umbral anticipado.
+Cruce exclusivo a 80 mm/s, error lateral <=3 cm; no requiere nuevas imagenes tras autorizacion.
+Sin referencia valida no se autoriza el cruce. STOP y errores de I2C conservados.
+Pruebas: 51 regresiones (las de continuidad usan su umbral anterior para probar la rama de perdida) y 7 nuevas con umbral 80. No validado fisicamente. La distancia es nominal, no se verifica por encoders. Probar bajo supervision con parada fisica accesible; confirmar espacio libre y salida de la puerta.

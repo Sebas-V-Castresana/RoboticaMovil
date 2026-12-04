@@ -1,0 +1,27 @@
+test_aproximar (__main__.AcopleTests.test_aproximar) ... ok
+test_cambio_generacion (__main__.AcopleTests.test_cambio_generacion) ... ok
+test_centrar (__main__.AcopleTests.test_centrar) ... ok
+test_confirmacion_distinta (__main__.AcopleTests.test_confirmacion_distinta) ... ok
+test_demasiado_cerca (__main__.AcopleTests.test_demasiado_cerca) ... ok
+test_descentrado_no_fin (__main__.AcopleTests.test_descentrado_no_fin) ... ok
+test_fallo_torreta (__main__.AcopleTests.test_fallo_torreta) ... ok
+test_id_incorrecto (__main__.AcopleTests.test_id_incorrecto) ... ok
+test_no_camara_fresca (__main__.AcopleTests.test_no_camara_fresca) ... ok
+test_perdida_cerca_tof (__main__.AcopleTests.test_perdida_cerca_tof) ... ok
+test_perdida_durante_lateral (__main__.AcopleTests.test_perdida_durante_lateral) ... ok
+test_perdida_lejos (__main__.AcopleTests.test_perdida_lejos) ... ok
+test_sin_marcador (__main__.AcopleTests.test_sin_marcador) ... ok
+test_timeout (__main__.AcopleTests.test_timeout) ... ok
+test_tof_oblicuo_no_fin (__main__.AcopleTests.test_tof_oblicuo_no_fin) ... ok
+test_tof_viejo_no_fin (__main__.AcopleTests.test_tof_viejo_no_fin) ... ok
+test_fin_y_reinicio (__main__.Integracion.test_fin_y_reinicio) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 7.296s
+
+OK
+vision file: /mnt/data/MT9005_fin_aruco/base_prueba/vision_MT9005_C270_v10_optimizada.py
+== Nodo 'fin' (ARUCO) ==
+== ArUco ID 1 confirmado a 22.0 cm (camara); mision finalizada ==
+== Nodo 'fin' (ARUCO) ==
+== ArUco ID 1 confirmado a 22.0 cm (camara); mision finalizada ==

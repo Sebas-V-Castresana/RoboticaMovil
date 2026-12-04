@@ -1,0 +1,15 @@
+vision file: /mnt/data/MT9005_GUI/vision_MT9005_C270_v10_optimizada.py
+== Nodo 'recta3.5b' (RECTA) ==
+Nodo 'recta3.5b' completado: distancia por odometria
+== Nodo final 'fin_sim': mision terminada ==
+libre FIN tiempo 21.4 clearance mm N/A ultimo (21.399999999998784, 1490.9999999999075, 0.0, 0.0, 1, 'LIBRE', 0, 0, 0.0)
+== Nodo 'recta3.5b' (RECTA) ==
+Disparo: memoria | 22 cm | 0 deg | nodo x=613 y=-300
+   evasion: ESQUIVAR (x=378, y=0)
+Nodo de evasion alcanzado
+   evasion: PASAR (x=590, y=-299)
+   evasion: REGRESAR (x=835, y=-289)
+   evasion: HECHO (x=1262, y=-29)
+Nodo 'recta3.5b' completado: distancia por odometria
+== Nodo final 'fin_sim': mision terminada ==
+obstaculo FIN tiempo 25.4 clearance mm 39.9 ultimo (25.399999999998556, 1493.7011809365042, -15.196205329365068, -0.03599999999999795, 1, 'HECHO', 0, 0, 0.0)

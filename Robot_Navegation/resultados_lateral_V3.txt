@@ -1,0 +1,21 @@
+vision file: /mnt/data/MT9005_Lateral_V3/vision_MT9005_C270_v10_optimizada.py
+normal anterior centrados 18 / 18 fallos 0 sobrepaso max 0.0 tiempo medio 6.61
+normal V3 centrados 18 / 18 fallos 0 sobrepaso max 0.0 tiempo medio 2.09
+arranque lento anterior centrados 0 / 18 fallos 0 sobrepaso max 0.0 tiempo medio -
+arranque lento V3 centrados 18 / 18 fallos 0 sobrepaso max 0.0 tiempo medio 3.65
+zona muerta 60 anterior centrados 0 / 18 fallos 0 sobrepaso max 0.0 tiempo medio -
+zona muerta 60 V3 centrados 18 / 18 fallos 0 sobrepaso max 0.0 tiempo medio 3.45
+zona muerta 85 anterior centrados 0 / 18 fallos 0 sobrepaso max 0.0 tiempo medio -
+zona muerta 85 V3 centrados 18 / 18 fallos 0 sobrepaso max 0.0 tiempo medio 12.75
+inercia y ganancia anterior centrados 18 / 18 fallos 0 sobrepaso max 0.0 tiempo medio 5.78
+inercia y ganancia V3 centrados 18 / 18 fallos 0 sobrepaso max 2.12 tiempo medio 1.69
+vision lenta anterior centrados 0 / 18 fallos 0 sobrepaso max 0.0 tiempo medio -
+vision lenta V3 centrados 18 / 18 fallos 0 sobrepaso max 0.0 tiempo medio 4.6
+deslizamiento anterior centrados 0 / 18 fallos 0 sobrepaso max 0.0 tiempo medio -
+deslizamiento V3 centrados 18 / 18 fallos 0 sobrepaso max 0.0 tiempo medio 5.37
+TOTAL anterior 36 / 126
+TOTAL V3 126 / 126
+{'scenario': 'perdida imagen', 'version': 'anterior', 'initial_cm': 25, 'seed': 0, 'final_cm': 24.28, 'success': False, 'settle_s': '', 'overshoot_cm': 0.0, 'reversals': 0, 'loss_travel_cm': 0.19, 'max_cmd': 50, 'fault': ''}
+{'scenario': 'motor inmovil', 'version': 'anterior', 'initial_cm': 25, 'seed': 0, 'final_cm': 25.0, 'success': False, 'settle_s': '', 'overshoot_cm': 0.0, 'reversals': 0, 'loss_travel_cm': 0.0, 'max_cmd': 50, 'fault': ''}
+{'scenario': 'perdida imagen', 'version': 'V3', 'initial_cm': 25, 'seed': 0, 'final_cm': 17.224, 'success': False, 'settle_s': '', 'overshoot_cm': 0.0, 'reversals': 0, 'loss_travel_cm': 2.483, 'max_cmd': 80, 'fault': ''}
+{'scenario': 'motor inmovil', 'version': 'V3', 'initial_cm': 25, 'seed': 0, 'final_cm': 25.0, 'success': False, 'settle_s': '', 'overshoot_cm': 0.0, 'reversals': 0, 'loss_travel_cm': 0.0, 'max_cmd': 100, 'fault': 'Alineacion Y sin progreso visual: comprobar motores, sentido y alimentacion'}

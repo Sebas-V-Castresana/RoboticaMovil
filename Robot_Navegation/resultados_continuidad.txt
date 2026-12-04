@@ -1,0 +1,40 @@
+.vision file: /mnt/data/MT9005_continuidad_conos/MT9005_GUI/vision_MT9005_C270_v10_optimizada.py
+CONOS: AVANCE CIEGO | dos regiones naranjas cercanas y centradas | d=50.0 cm, y=1.0 cm
+......................== Nodo 'recta3m' (RECTA, con puerta) ==
+== Nodo 'giroDer90' (GIRO) ==
+Nodo 'giroDer90' completado: test
+== Nodo 'recta4m' (RECTA, con puerta) ==
+== Nodo 'giroDer90' (GIRO) ==
+Nodo 'giroDer90' completado: giro de -10 grados
+== Nodo final 'test_fin': mision terminada ==
+== Nodo 'recta3m' (RECTA, con puerta) ==
+CONOS: AVANCE CIEGO | dos regiones naranjas cercanas y centradas | d=61.5 cm, y=0.0 cm
+...CONOS: AVANCE CIEGO | dos regiones naranjas cercanas y centradas | d=61.5 cm, y=0.0 cm
+...== Nodo 'recta3m' (RECTA, con puerta) ==
+-> Vision al mando: test
+== Nodo 'recta3m' (RECTA, con puerta) ==
+-> Vision al mando: test
+CONOS: AVANCE CIEGO | perdida de pareja tras referencia cercana centrada | d=72.0 cm, y=1.0 cm
+.== Nodo 'recta3m' (RECTA, con puerta) ==
+-> Vision al mando: test takeover
+CONOS: AVANCE CIEGO | perdida de pareja tras referencia cercana centrada | d=72.0 cm, y=0.0 cm
+.Nodo 'recta3m' completado: puerta cruzada
+== Nodo 'giroDer90' (GIRO) ==
+I2C simulation: 82 forward commands then stop; next node giroDer90
+CONOS: AVANCE CIEGO | pareja geometrica cercana y centrada | d=60.0 cm, y=1.0 cm
+..== Nodo 'recta3m' (RECTA, con puerta) ==
+-> Vision al mando: test
+CONOS: AVANCE CIEGO | pareja geometrica cercana y centrada | d=60.0 cm, y=0.0 cm
+..CONOS: AVANCE CIEGO | perdida de pareja tras referencia cercana centrada | d=73.0 cm, y=0.0 cm
+..== Nodo 'recta3m' (RECTA, con puerta) ==
+-> Vision al mando: test
+CONOS: AVANCE CIEGO | pareja geometrica cercana y centrada | d=60.0 cm, y=0.0 cm
+.CONOS: AVANCE CIEGO | dos regiones naranjas cercanas y centradas | d=61.5 cm, y=0.0 cm
+.== Nodo 'recta3m' (RECTA, con puerta) ==
+-> Vision al mando: test
+CONOS: AVANCE CIEGO | pareja geometrica cercana y centrada | d=60.0 cm, y=0.0 cm
+.
+----------------------------------------------------------------------
+Ran 40 tests in 6.648s
+
+OK

@@ -1,0 +1,16 @@
+PARCHE PARA MT9005 GUI - continuidad de cruce
+Cerrar el programa y detener el robot fisicamente antes de cambiar archivos.
+Sustituir main.py, conos.py y vision_MT9005_C270_v10_optimizada.py.
+Si personalizaste RUTA, VISION, exposiciones o calibraciones de main.py, conservarlas.
+Se incluyen diffs desde el GUI original y desde la correccion cercana anterior.
+Iniciar con F5 en Geany (/usr/bin/python3 "%f").
+No se cambia la configuracion original de ruta ni avance ciego: 65 cm, 80 mm/s.
+Una pareja geometrica cercana centrada (<=65 cm, |y|<=3 cm) autoriza el cruce.
+Si se pierde la pareja y no hay dos regiones naranjas, una referencia confirmada
+reciente (<=1.5 s) y centrada a <=80 cm autoriza el cruce en el mismo ciclo,
+incluso sin naranja. Nunca desde una sola region sin historia fiable.
+Durante el cruce se envian comandos de avance hasta completar el tiempo;
+STOP sigue disponible. La perdida de captura ANTES de autorizar no inicia avance.
+Pruebas sin hardware: python3 -m unittest test_gui_robot test_cerca test_continuidad
+El avance sigue siendo temporizado, sin confirmacion fisica por encoders.
+No valida holgura de puerta, alimentacion ni tiempos en Raspberry Pi.

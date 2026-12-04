@@ -1,0 +1,15 @@
+MT9005 — Acople final ArUco, sin cerrar la interfaz
+
+Instalación (robot detenido y main cerrado):
+1. Extraer los archivos acople_final.py e instalar_acople_final.py a la carpeta donde están main.py, conos.py, interfaz.py y ruta_usuario.json.
+2. Abrir instalar_acople_final.py en Geany y F5. No inicializa cámara ni I2C. Crea un respaldo de los tres archivos originales. Si la versión no coincide, no modifica ninguno.
+3. Abrir main.py y F5. Cargar ruta JSON como siempre. Probar seleccionando fin.
+
+Conserva ruta, recta30cm, exposiciones, calibraciones y control lateral existente.
+Fin siempre activa ArUco aunque el JSON indique aruco=false.
+ID esperado: V.ARUCO_ID_OBJETIVO (1, DICT_ARUCO_ORIGINAL, marcador de 10 cm).
+Llegada visual: 18–23 cm desde lente, Y <= 3 cm, confirmación en dos resultados frescos distintos con seguimiento estable. Al perder marcador se detiene; alternativa ToF: dos lecturas nuevas frontales de 18–23 cm, después de haber observado el ID centrado a <=27 cm y hace <=3 s. No hay avance ciego ArUco. ToF mide desde el sensor, no desde lente. No se garantiza precisión física de 20 cm.
+Si no confirma el marcador en 60 s, FAULT sin cerrar interfaz. STOP vuelve a IDLE.
+Al finalizar, se envía cero, muestra FINALIZADO / ID y distancia, y vuelve a IDLE para permitir nueva misión.
+
+Pruebas realizadas sin robot: 17 nuevas, 58 regresiones, Tkinter virtual con dos reinicios, instalador preserva JSON, recta30cm y mínimo lateral 70. OpenCV del equipo de pruebas 4.13, no 4.6 de Raspberry. La causa de un cierre físico no puede confirmarse sin traceback. Si hay cierre, ejecutar main desde terminal y compartir salida.

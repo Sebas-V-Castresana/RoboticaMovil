@@ -1,0 +1,31 @@
+MT9005 — V3 corrección lateral (sobre el parche de continuidad de conos)
+
+1. Detener robot y cerrar GUI. Respaldar carpeta de trabajo.
+2. Sustituir main.py, conos.py, control_robusto.py, interfaz.py. Si main.py
+   tiene calibraciones locales de ruta/exposición, mantenerlas: el parche
+   cambios_V3.patch contiene un único cambio en Maestro.ciclo en ese archivo.
+   No sustituir vision_MT9005_C270_v10_optimizada.py: se requiere el del último
+   parche de continuidad de conos. No cambiar firmware, evasión, ArUco ni ruta.
+3. Geany: /usr/bin/python3 "%f"; abrir main.py y F5. No inicia movimiento
+   hasta pulsar iniciar misión o usar manual.
+4. En cámara y torreta, Min Y conos mm/s = 80 (rango 50–100; ajustar detenido).
+   Antes de iniciar misión comprobar manualmente ambos signos de Y y medir
+   la velocidad mínima efectiva. Probar en espacio despejado bajo supervisión.
+5. Durante el centrado se ordena Y puro, pulsos nominales de 0.35–0.65 s,
+   después parada y 0.25 s de asentamiento desde el envío confirmado de cero.
+   Se requieren nuevas imágenes capturadas después de ese intervalo.
+   Sin progreso, aumenta 10 mm/s cada dos intentos hasta 100 y luego FAULT.
+   Dos mediciones consecutivas con aumento del error >1.2 cm provocan FAULT.
+   Se conserva tolerancia 3 cm y cruce ciego de 65 cm a 80 mm/s.
+   El STOP interrumpe la lógica de pulsos, pero no sustituye un watchdog físico.
+6. Pruebas: python3 -m unittest test_gui_robot test_cerca test_continuidad test_lateral_v3
+   Simulación comparativa: python3 Simulacion_lateral_V3.py --baseline conos_anterior_prueba.py
+   El archivo conos_anterior_prueba.py es solo para simulación, no ejecutar.
+   Los resultados representan modelos hipotéticos con fricción/arranque/inercia;
+   no son mediciones ni certifican seguridad del robot físico.
+   La pérdida de imágenes durante un pulso ya autorizado no permite otro pulso,
+   pero sí puede producir desplazamiento residual hasta terminar el actual.
+   El ciclo de 100 ms/I2C añade incertidumbre temporal; no es tiempo real duro.
+   La odometría continúa basada en órdenes y ACK no confirma movimiento físico.
+   Resolver subtensión antes de probar. Si ni a 80–100 mm/s se mueve en manual,
+   revisar PI, PWM, drivers, habilitación y fuente antes de aumentar velocidad.

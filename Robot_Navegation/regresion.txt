@@ -1,0 +1,94 @@
+.vision file: /mnt/data/MT9005_fin_aruco/base_prueba/vision_MT9005_C270_v10_optimizada.py
+CONOS: AVANCE CIEGO | dos regiones naranjas cercanas y centradas | d=50.0 cm, y=1.0 cm | avance=65.0 cm
+......................== Nodo 'recta3m' (RECTA, con puerta) ==
+== Nodo 'giroDer90' (GIRO) ==
+Nodo 'giroDer90' completado: test
+== Nodo 'recta4m' (RECTA, con puerta) ==
+== Nodo 'giroDer90' (GIRO) ==
+Nodo 'giroDer90' completado: giro de -10 grados
+== Nodo final 'test_fin': mision terminada ==
+== Nodo 'recta3m' (RECTA, con puerta) ==
+CONOS: AVANCE CIEGO | dos regiones naranjas cercanas y centradas | d=61.5 cm, y=0.0 cm | avance=65.0 cm
+...CONOS: AVANCE CIEGO | dos regiones naranjas cercanas y centradas | d=61.5 cm, y=0.0 cm | avance=65.0 cm
+...== Nodo 'recta3m' (RECTA, con puerta) ==
+-> Vision al mando: test
+== Nodo 'recta3m' (RECTA, con puerta) ==
+-> Vision al mando: test
+CONOS: AVANCE CIEGO | perdida de pareja tras referencia cercana centrada | d=72.0 cm, y=1.0 cm | avance=65.0 cm
+.== Nodo 'recta3m' (RECTA, con puerta) ==
+-> Vision al mando: test takeover
+CONOS: AVANCE CIEGO | perdida de pareja tras referencia cercana centrada | d=72.0 cm, y=0.0 cm | avance=65.0 cm
+.Nodo 'recta3m' completado: puerta cruzada
+== Nodo 'giroDer90' (GIRO) ==
+I2C simulation: 82 forward commands then stop; next node giroDer90
+CONOS: AVANCE CIEGO | pareja geometrica cercana y centrada | d=60.0 cm, y=1.0 cm | avance=65.0 cm
+..== Nodo 'recta3m' (RECTA, con puerta) ==
+-> Vision al mando: test
+CONOS: AVANCE CIEGO | pareja geometrica cercana y centrada | d=60.0 cm, y=0.0 cm | avance=65.0 cm
+..CONOS: AVANCE CIEGO | perdida de pareja tras referencia cercana centrada | d=73.0 cm, y=0.0 cm | avance=65.0 cm
+..== Nodo 'recta3m' (RECTA, con puerta) ==
+-> Vision al mando: test
+CONOS: AVANCE CIEGO | pareja geometrica cercana y centrada | d=60.0 cm, y=0.0 cm | avance=65.0 cm
+.CONOS: AVANCE CIEGO | dos regiones naranjas cercanas y centradas | d=61.5 cm, y=0.0 cm | avance=65.0 cm
+.== Nodo 'recta3m' (RECTA, con puerta) ==
+-> Vision al mando: test
+CONOS: AVANCE CIEGO | pareja geometrica cercana y centrada | d=60.0 cm, y=0.0 cm | avance=65.0 cm
+.== Nodo 'recta3m' (RECTA, con puerta) ==
+-> Vision al mando: test
+CONOS Y: error=+8.00 cm | vy=+80 mm/s | pulso=0.63 s | sin progreso=0
+.== Nodo 'recta3m' (RECTA, con puerta) ==
+-> Vision al mando: test
+CONOS: AVANCE CIEGO | pareja geometrica cercana y centrada | d=60.0 cm, y=1.0 cm | avance=65.0 cm
+.== Nodo 'recta3m' (RECTA, con puerta) ==
+-> Vision al mando: test
+CONOS Y: error=+12.00 cm | vy=+80 mm/s | pulso=0.65 s | sin progreso=0
+CONOS Y: error=+5.00 cm | vy=+80 mm/s | pulso=0.38 s | sin progreso=0
+....== Nodo 'recta3m' (RECTA, con puerta) ==
+-> Vision al mando: test
+== Nodo 'recta3m' (RECTA, con puerta) ==
+-> Vision al mando: test
+== Nodo 'recta3m' (RECTA, con puerta) ==
+-> Vision al mando: test
+== Nodo 'recta3m' (RECTA, con puerta) ==
+-> Vision al mando: test
+CONOS Y: error=-10.00 cm | vy=-80 mm/s | pulso=0.65 s | sin progreso=0
+.== Nodo 'recta3m' (RECTA, con puerta) ==
+-> Vision al mando: test
+CONOS Y: error=+8.00 cm | vy=+80 mm/s | pulso=0.63 s | sin progreso=0
+.== Nodo 'recta3m' (RECTA, con puerta) ==
+-> Vision al mando: test
+CONOS Y: error=-7.00 cm | vy=-80 mm/s | pulso=0.55 s | sin progreso=0
+.== Nodo 'recta3m' (RECTA, con puerta) ==
+-> Vision al mando: test
+CONOS Y: error=+8.00 cm | vy=+80 mm/s | pulso=0.63 s | sin progreso=0
+..
+----------------------------------------------------------------------
+Ran 51 tests in 6.534s
+
+OK
+== Nodo 'recta3m' (RECTA, con puerta) ==
+-> Vision al mando: test
+test_65_distance (__main__.TestCruce80.test_65_distance) ... vision file: /mnt/data/MT9005_fin_aruco/base_prueba/vision_MT9005_C270_v10_optimizada.py
+CONOS: AVANCE CIEGO | pareja geometrica cercana y centrada | d=65.0 cm, y=0.0 cm | avance=65.0 cm
+ok
+test_70_bus (__main__.TestCruce80.test_70_bus) ... == Nodo 'recta3m' (RECTA, con puerta) ==
+-> Vision al mando: test 70 cm
+CONOS: AVANCE CIEGO | pareja geometrica cercana y centrada | d=70.0 cm, y=0.0 cm | avance=70.0 cm
+ok
+test_70_offcenter (__main__.TestCruce80.test_70_offcenter) ... Nodo 'recta3m' completado: puerta cruzada
+== Nodo 'giroDer90' (GIRO) ==
+== Nodo 'recta3m' (RECTA, con puerta) ==
+-> Vision al mando: test
+CONOS Y: error=+8.00 cm | vy=+80 mm/s | pulso=0.63 s | sin progreso=0
+ok
+test_70_orange_only (__main__.TestCruce80.test_70_orange_only) ... CONOS: AVANCE CIEGO | dos regiones naranjas cercanas y centradas | d=70.0 cm, y=1.0 cm | avance=70.0 cm
+ok
+test_80_distance (__main__.TestCruce80.test_80_distance) ... CONOS: AVANCE CIEGO | pareja geometrica cercana y centrada | d=80.0 cm, y=2.0 cm | avance=80.0 cm
+ok
+test_81_no_early (__main__.TestCruce80.test_81_no_early) ... ok
+test_no_reference (__main__.TestCruce80.test_no_reference) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.041s
+
+OK

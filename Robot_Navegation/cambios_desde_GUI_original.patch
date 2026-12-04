@@ -1,0 +1,267 @@
+--- main.py
++++ main.py
+@@ -79,6 +79,7 @@
+ CONFIRMAR_CONOS = 1         # fotogramas seguidos con conos (despues de evadir)
+ TIMEOUT_CONOS_S = 60.0     # tiempo maximo con la vision al mando
+ TIMEOUT_CAMARA_S = 2.0
++TIMEOUT_PROCESAMIENTO_S = 5.0
+ TIMEOUT_ARRANQUE_CAMARA_S = 15.0
+ # --- Exposicion manual (se aplica 10000*2**valor) ---
+ EXPOSICION_EXTERIOR = -8     # desde el inicio hasta antes del nodo con perfil
+@@ -376,12 +377,20 @@
+             self.hay_par=False; self.frames_conos=0
+         if self.conos.error:
+             raise Fallo(self.conos.error)
+-        if self.conos.analizar and ahora - self.t_camara > TIMEOUT_CAMARA_S:
+-            raise Fallo("La camara dejo de entregar imagenes")
++        raw = getattr(self.conos, "raw", None)
++        if self.conos.analizar:
++            if (raw is None and ahora - self.t_camara > TIMEOUT_CAMARA_S) or (raw is not None and ahora - raw[2] > TIMEOUT_CAMARA_S):
++                raise Fallo("La camara dejo de entregar imagenes (captura USB)")
++            if ahora - self.t_camara > TIMEOUT_PROCESAMIENTO_S:
++                raise Fallo("Procesamiento visual atrasado: no hay resultados frescos")
++        return bool(r is not None and r[1] == self.conos.gen and ahora-r[5] <= .55)
+ 
+     def tomar_vision(self, motivo):
+         self.parar()
+         self.conos.iniciar()
++        r = self.conos.ultimo
++        if r is not None and r[1] == self.conos.gen and r[4] is not None and time.monotonic()-r[5] <= .55:
++            self.conos.maniobra.recordar_puerta(r[4], r[5])
+         self.estado = "CONOS"
+         self.t_conos = time.monotonic()
+         print(f"-> Vision al mando: {motivo}")
+@@ -393,7 +402,7 @@
+             return
+         if self.conos.maniobra.modo == "FIN":
+             raise Fallo("La vision no encontro la puerta")
+-        if time.monotonic() - self.t_conos > TIMEOUT_CONOS_S:
++        if self.conos.blind_until is None and time.monotonic() - self.t_conos > TIMEOUT_CONOS_S:
+             raise Fallo("Tiempo maximo de aproximacion a los conos superado")
+ 
+     # ---------------------------------------------------------- Torreta
+@@ -680,8 +689,22 @@
+ 
+     def ciclo(self):
+         self._integrar()
++        # The committed blind crossing is independent of subsequent frames.
++        # STOP and I2C errors remain handled by the worker and _enviar.
++        if self.estado == "CONOS" and self.conos.blind_until is not None:
++            self.paso_conos()
++            return
+         if self.conos.analizar:
+-            self.observar()
++            fresco = self.observar()
++            if not fresco:
++                self.parar()
++                if self.estado == "CONOS":
++                    estaba_moviendo = any(self.conos.vel)
++                    self.conos.vel = (0., 0., 0.)
++                    self.conos.until = 0.
++                    if estaba_moviendo:
++                        self.conos.next_frame_after = max(self.conos.next_frame_after, time.monotonic() + .12)
++                return
+         if self.estado == "CONOS":
+             self.paso_conos()
+         elif self.estado == "RECTA":
+--- conos.py
++++ conos.py
+@@ -81,7 +81,7 @@
+         except Exception as e: self.error=str(e)
+     def iniciar(self):
+         self.maniobra.reiniciar(); self.frames_solo=0; V._DIR[0]=0
+-        self.search_turn=0.; self.vel=STOP; self.until=0.; self.next_frame_after=0.; self.blind_until=None; self.t_res=time.monotonic()
++        self.search_turn=0.; self.vel=STOP; self.until=0.; self.next_frame_after=0.; self.blind_until=None; self.t_res=time.monotonic(); self.maniobra_gen=self.gen
+     def reiniciar(self):
+         self.gen+=1; self.iniciar()
+     def _nuevo(self):
+@@ -94,6 +94,8 @@
+             if now>=self.blind_until:
+                 V.send_velocity(bus,*STOP); self.blind_until=None; return True
+             V.send_velocity(bus,V.V_CIEGO,0,0); return False
++        if self.maniobra_gen != self.gen:
++            self.iniciar()  # exposure/profile change invalidates pre-crossing evidence
+         if now<self.until:
+             V.send_velocity(bus,*self.vel); return False
+         # Stop before trusting another measurement, reject captures made during a correction.
+@@ -110,10 +112,12 @@
+             solo=V.velocidad_cono_solo(datos['conos'],frame.shape[1],frame.shape[0])
+             self.frames_solo=self.frames_solo+1 if solo is not None else 0
+             if puerta is None and self.frames_solo>=V.FRAMES_CONO_SOLO: vel=solo
+-            self.vel,ciego=self.maniobra.paso(frame,self.inf,self.sup,datos['conos'],puerta,vel)
++            self.vel,ciego=self.maniobra.paso(frame,self.inf,self.sup,datos['conos'],puerta,vel,captura=t)
+             if ciego:
+-                self.blind_until=now+V.AVANCE_CIEGO_CM*10/V.V_CIEGO
+-                V.send_velocity(bus,V.V_CIEGO,0,0); return False
++                self.vel=(V.V_CIEGO,0.,0.)
++                V.send_velocity(bus,*self.vel)
++                self.blind_until=time.monotonic()+V.AVANCE_CIEGO_CM*10/V.V_CIEGO
++                return False
+             if any(self.vel):
+                 if puerta is None and abs(self.vel[2])>0:
+                     self.search_turn+=abs(self.vel[2])*(PULSE_MAX+.1)
+@@ -122,8 +126,10 @@
+                 elif puerta is not None: self.search_turn=0.
+                 correcting=abs(self.vel[1])>0 or abs(self.vel[2])>0
+                 duration=PULSE_MAX if correcting else .22
+-                if correcting and puerta is not None and abs(self.vel[1])>0:
+-                    duration=min(duration,vision_pulse(puerta['y_cm'],self.vel[1],dead_cm=V.TOL_E_CM))
++                if correcting and abs(self.vel[1])>0:
++                    y = self.maniobra.ultima_y if self.maniobra.modo == "NARANJA" else (puerta['y_cm'] if puerta is not None else None)
++                    if y is not None:
++                        duration=min(duration,vision_pulse(y,self.vel[1],dead_cm=V.TOL_E_CM))
+                 if duration<=.01: self.vel=STOP
+                 self.until=now+duration
+                 self.next_frame_after=self.until+SETTLE if correcting else now
+--- vision_MT9005_C270_v10_optimizada.py
++++ vision_MT9005_C270_v10_optimizada.py
+@@ -1454,11 +1454,20 @@
+         return None
+     return 0.0, 0.0, SIGNO_W * max(-W_CONO_MAX, min(W_CONO_MAX, giro * 0.8))
+ 
++def mascara_naranja_cerca(frame, inferior, superior):
++    # Solo rescate de puerta: no modifica el detector geometrico original.
++    chico = cv2.resize(frame, None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA)
++    hsv = cv2.cvtColor(chico, cv2.COLOR_BGR2HSV)
++    m = cv2.inRange(hsv, inferior, superior)
++    oscuro = cv2.inRange(hsv, (0, 140, 40), (22, 255, 255))
++    rojo = cv2.inRange(hsv, (170, 140, 40), (179, 255, 255))
++    m = cv2.bitwise_or(m, cv2.bitwise_or(oscuro, rojo))
++    return cv2.morphologyEx(m, cv2.MORPH_OPEN, kernel_elipse(5))
++
++
+ def centro_naranjas(frame, inferior, superior):
+     """(distance_cm, lateral_cm) between the two largest orange blobs, or None."""
+-    chico = cv2.resize(frame, None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA)
+-    m = cv2.inRange(cv2.cvtColor(chico, cv2.COLOR_BGR2HSV), inferior, superior)
+-    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, kernel_elipse(5))
++    m = mascara_naranja_cerca(frame, inferior, superior)
+     cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+     cs = sorted((c for c in cs if cv2.contourArea(c) >= AREA_MIN_NARANJA),
+                 key=cv2.contourArea, reverse=True)
+@@ -1475,6 +1484,13 @@
+     return None
+ 
+ 
++def hay_fragmento_naranja(frame, inferior, superior):
++    """Evidence of a partial cone when two blobs can no longer be separated."""
++    mascara = mascara_naranja_cerca(frame, inferior, superior)
++    cs, _ = cv2.findContours(mascara, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
++    return any(cv2.contourArea(c) >= AREA_MIN_NARANJA for c in cs)
++
++
+ class Maniobra:
+     def __init__(self):
+         self.reiniciar()
+@@ -1485,19 +1501,66 @@
+         self.perdidos = 0
+         self.ultima_d = None
+         self.ultima_y = 0.0
++        self.ultima_ref_t = None
++        self.perdidos_naranja = 0
++        self.confirmacion_par = 0
++        self.motivo_cruce = None
++        self.ref_confirmada = False
++        self.naranja_consecutivos = 0
+         self.signo = 0
+         self.sin_ver = 0
+         self.inicio = 0.0
+ 
+-    def paso(self, frame, inferior, superior, conos, puerta, vel):
+-        """Returns (velocity, start_blind_advance)."""
++    def recordar_puerta(self, puerta, captura=None, confirmada=True):
++        """Only real, current two-sided observations may arm a blind crossing."""
++        d, y = float(puerta["x_cm"]), float(puerta["y_cm"])
++        if not (math.isfinite(d) and math.isfinite(y) and d > 0):
++            return
++        self.ultima_d, self.ultima_y = d, y
++        self.ultima_ref_t = time.monotonic() if captura is None else captura
++        self.ref_confirmada = confirmada
++
++    def cerca_centrada(self):
++        return (self.ref_confirmada and self.ultima_d is not None and 0 < self.ultima_d <= DISPARO_CM + 15
++                and abs(self.ultima_y) <= TOL_E_CM
++                and self.ultima_ref_t is not None
++                and 0 <= time.monotonic() - self.ultima_ref_t <= 1.5)
++
++    def autorizar_cruce(self, motivo):
++        self.modo = "CIEGO"
++        self.motivo_cruce = motivo
++        print("CONOS: AVANCE CIEGO | %s | d=%.1f cm, y=%.1f cm" %
++              (motivo, self.ultima_d, self.ultima_y), flush=True)
++        return (0., 0., 0.), True
++
++    def paso(self, frame, inferior, superior, conos, puerta, vel, captura=None):
++        """Returns (velocity, start_blind_advance); one call per fresh frame."""
+         alto, ancho = frame.shape[:2]
+         parar = (0.0, 0.0, 0.0)
+-
+-        if self.modo != "NARANJA" and puerta is not None:
++        if self.modo in ("FIN", "CIEGO"):
++            return parar, False
++        # Remember a validated geometric pair BEFORE checking the orange mask.
++        # A disappearing pair is an expected event near the gate, not a stop.
++        if puerta is not None:
++            self.recordar_puerta(puerta, captura)
++            if self.cerca_centrada() and self.ultima_d <= DISPARO_CM:
++                return self.autorizar_cruce("pareja geometrica cercana y centrada")
++        par = None
++        if puerta is None or self.modo == "NARANJA" or puerta["x_cm"] <= DISPARO_CM + 15:
++            par = centro_naranjas(frame, inferior, superior)
++        if par is not None and 0 < par[0] <= DISPARO_CM + 15:
++            self.modo = "NARANJA"
++        # Prefer fresh orange geometry if available, even when the cone
++        # shape detector sees zero or one cone. Otherwise use the last close,
++        # centered reference, including complete visual disappearance in a
++        # fresh frame. Never use a single cone alone to authorize crossing.
++        if puerta is None and par is None and self.cerca_centrada():
++            return self.autorizar_cruce("perdida de pareja tras referencia cercana centrada")
++        if puerta is not None and (self.modo != "NARANJA" or par is None):
+             self.modo, self.cuenta = "NORMAL", 0
+-            self.ultima_d = puerta["x_cm"]
+-            self.ultima_y = puerta["y_cm"]
++            self.perdidos_naranja = 0
++            self.confirmacion_par = 0
++            self.naranja_consecutivos = 0
+             return vel, False
+ 
+         if self.modo == "NORMAL":
+@@ -1519,8 +1582,6 @@
+             else:
+                 return vel, False
+ 
+-        par = centro_naranjas(frame, inferior, superior)
+-
+         if self.modo == "GIRAR":
+             if par is not None:
+                 self.modo = "NARANJA"
+@@ -1539,15 +1600,24 @@
+ 
+         if self.modo == "NARANJA":
+             if par is None:
++                self.confirmacion_par = 0
++                self.naranja_consecutivos = 0
+                 self.perdidos += 1
+-                cerca = self.ultima_d is not None and self.ultima_d <= DISPARO_CM + 15
+-                if not cerca and self.perdidos >= 3:
+-                    return parar, False
++                # No usable reference: do not guess lateral direction.
+                 return parar, False
+             d, y = par
+-            self.perdidos, self.ultima_d = 0, d
++            self.perdidos = 0
++            previa = self.ref_confirmada and self.ultima_ref_t is not None and 0 <= time.monotonic() - self.ultima_ref_t <= 1.5
++            self.naranja_consecutivos += 1
++            self.recordar_puerta({"x_cm": d, "y_cm": y}, captura,
++                                 confirmada=previa or self.naranja_consecutivos >= 2)
++            self.perdidos_naranja = 0
+             if d <= DISPARO_CM and abs(y) <= TOL_E_CM:
+-                return parar, True
++                self.confirmacion_par += 1
++                if self.confirmacion_par < 2 and not previa:
++                    return parar, False
++                return self.autorizar_cruce("dos regiones naranjas cercanas y centradas")
++            self.confirmacion_par = 0
+             if d <= DISPARO_CM:
+                 return (0.0, SIGNO_VY * -lateral(y, dead_cm=TOL_E_CM, min_v=V_LAT_MIN), 0.0), False
+             giro = -math.atan2(y, d + CAM_OFFSET_X_CM)   # + = left
